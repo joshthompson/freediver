@@ -10,7 +10,7 @@ import {
   steamVentAsset,
 } from '@/assets'
 import { createController } from '@/engine'
-import { createObjectSignal } from '@/engine/utils'
+import { createObjectSignal, roundedRect } from '@/engine/utils'
 import { createBubbleController } from '../scenary/BubbleController'
 import { getDiver, hitDiver, hitDiverIfTouching } from './Hazard'
 
@@ -159,12 +159,20 @@ export function createCurrentController(id: string, props: Rect & { push: Vector
         width: () => props.width,
         height: () => props.height,
         ...flow,
-        // Streaks drifting the way the water flows
-        style: () => ({
-          background: `repeating-linear-gradient(${angle}deg, transparent 0 50px, rgba(255, 190, 140, 0.18) 50px 70px)`,
-          'background-position': `${flow.flow()}px 0`,
-          'border-radius': '60px',
-        }),
+      }
+    },
+    // Streaks drifting the way the water flows
+    draw({ ctx, $ }) {
+      const { width, height } = props
+      roundedRect(ctx, 0, 0, width, height, 60)
+      ctx.clip()
+      const turn = (angle - 90) * Math.PI / 180 // The way the streaks repeat
+      const reach = width + height
+      ctx.translate(width / 2 + $.flow(), height / 2)
+      ctx.rotate(turn)
+      ctx.fillStyle = 'rgba(255, 190, 140, 0.18)'
+      for (let along = -Math.ceil(reach / 70) * 70; along < reach; along += 70) {
+        ctx.fillRect(along + 50, -reach, 20, reach * 2)
       }
     },
     onEnterFrame({ $, $scene }) {

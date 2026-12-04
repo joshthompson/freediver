@@ -38,14 +38,20 @@ function createRopeController(id: string) {
         y: () => 60,
         width: () => 12,
         height: () => ropeBottom - 60,
-        children: () => <div style={{
-          width: '100%',
-          height: '100%',
-          'background-image': `url(${ropeSegmentAsset})`,
-          'background-size': '12px 48px',
-          'background-repeat': 'repeat-y',
-        }} />,
       }
+    },
+    // One segment over and over, for as much of the rope as is on screen
+    draw({ ctx, image, $, $scene }) {
+      const segment = image(ropeSegmentAsset)
+      if (!segment) return
+      const length = 48
+      const camera = $scene.canvas.get()
+      const first = Math.max(0, Math.floor((camera.y() - $.y()) / length))
+      const last = Math.min(Math.ceil($.height() / length), Math.ceil((camera.y() + camera.height() - $.y()) / length))
+      ctx.beginPath()
+      ctx.rect(0, 0, 12, $.height())
+      ctx.clip()
+      for (let n = first; n < last; n++) ctx.drawImage(segment.image, 0, n * length, 12, length)
     },
   })
 }

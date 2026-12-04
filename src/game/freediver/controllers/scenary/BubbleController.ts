@@ -1,5 +1,4 @@
 import { createController } from '@/engine'
-import { css } from '@style/css'
 import { bubbleAsset, kissAsset } from '@/assets'
 import { createObjectSignal } from '@/engine/utils'
 
@@ -32,7 +31,7 @@ export function createBubbleController(
         yScale: size.size,
         width: () => props.type === 'kiss' ? 30 : 10,
         height: () => props.type === 'kiss' ? 30 : 10,
-        class: () => css({ opacity: 0.5 }),
+        style: () => ({ opacity: 0.5 }),
       }
     },
     onEnterFrame({ $, $scene, $age }) {

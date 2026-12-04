@@ -114,10 +114,20 @@ function createFinishLineController(id: string) {
         y: () => 0,
         width: () => 30,
         height: () => bounds.height,
-        style: () => ({
-          background: 'repeating-conic-gradient(#ffffff 0 25%, #1a0505 0 50%) 0 0 / 30px 30px',
-          opacity: 0.5,
-        }),
+        style: () => ({ opacity: 0.5 }),
+      }
+    },
+    // A chequered strip, two squares wide
+    draw({ ctx, $scene }) {
+      const square = 15
+      const camera = $scene.canvas.get()
+      const first = Math.max(0, Math.floor(camera.y() / square))
+      const last = Math.min(Math.ceil(bounds.height / square), Math.ceil((camera.y() + camera.height()) / square))
+      for (let row = first; row < last; row++) {
+        for (let column = 0; column < 2; column++) {
+          ctx.fillStyle = (row + column) % 2 ? '#ffffff' : '#1a0505'
+          ctx.fillRect(column * square, row * square, square, square)
+        }
       }
     },
   })

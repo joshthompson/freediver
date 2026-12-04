@@ -1,7 +1,9 @@
-import { cva } from '@style/css'
 import { createController } from '@/engine'
 import { lightAsset, lightGreenAsset } from '@/assets'
-import { createObjectSignal } from '@/engine/utils'
+import { blurredImage, createObjectSignal } from '@/engine/utils'
+
+const fadeTicks = 125 // 5 seconds to fade in and out again
+const brightest = 0.2
 
 export function createLightRayController(
   id: string,
@@ -12,30 +14,34 @@ export function createLightRayController(
 ) {
 
   const type = props.type ?? 'white'
+  const asset = type === 'white' ? lightAsset : lightGreenAsset
+  const blur = type === 'white' ? 10 : 20
+  const width = Math.random() * 30 + 70
+  const height = 400
+  const fadeStart = Math.random() * fadeTicks
+  let soft: ReturnType<typeof blurredImage> | undefined // The ray blurred once, then drawn every time
 
   return createController({
-    frames: [type === 'white' ? lightAsset : lightGreenAsset],
+    frames: [asset],
+    drawReach: blur * 3,
     init() {
+      const fade = createObjectSignal(fadeStart, 'fade')
       return {
         id,
         type: 'light',
         ...createObjectSignal(props.x + Math.random() * 20 - 10, 'x'),
         ...createObjectSignal(type === 'white' ? -10 : Math.random() * 30 - 15, 'rotation'),
+        ...fade,
         y: () => 0,
-        width: () => Math.random() * 30 + 70,
-        height: () => 400,
-        class: () => styles.ray({ type }),
-        style: () => ({ 'animation-delay': `${-Math.random() * 5}s` })
+        width: () => width,
+        height: () => height,
+        origin: () => ({ x: width / 2, y: 0 }), // Swings from its top
+        // Fades in to its brightest and out again, over and over
+        style: () => ({ opacity: brightest * (1 - Math.abs(2 * (fade.fade() % fadeTicks) / fadeTicks - 1)) }),
       }
     },
-    onMount({ $, $ref }) {
-      // if (type === 'green') {
-      //   $ref?.addEventListener('animationiteration', () => {
-      //     $.setRotation(Math.random() * 30 - 15)
-      //   })
-      // }
-    },
     onEnterFrame({ $, $scene }) {
+      $.setFade($.fade() + 1)
       const offset = $.x() - $scene.canvas.get().x()
       if (offset < -100) {
         $.setX($.x() + $scene.canvas.get().width() + 200)
@@ -46,37 +52,11 @@ export function createLightRayController(
         if (type === 'green') $.setRotation(Math.random() * 30 - 15)
       }
     },
-  })
-}
-
-const styles = {
-  ray: cva({
-    base: {
-      position: 'absolute',
-      left: 'calc(var(--ray) * (100% / var(--total)))',
-      width: '10px',
-      height: '600px',
-      top: '-10px',
-      filter: 'blur(10px)',
-      transformOrigin: 'top',
-      animation: 'lightRay 5s linear infinite',
-      opacity: 0,
+    draw({ ctx, image }) {
+      const ray = image(asset)
+      if (!ray) return
+      soft ??= blurredImage(ray.image, width, height, blur)
+      ctx.drawImage(soft.canvas, -soft.margin, -soft.margin)
     },
-    variants: {
-      type: {
-        white: {
-          background: 'linear-gradient(0deg, #FFFFFF00 0%, #FFFFFFFF 100%)',
-        },
-        green: {
-          width: '3px',
-          filter: 'blur(20px)',
-          '--fade-opacity': '0.2',
-
-          top: '-100px',
-          height: '450px',
-          // background: 'linear-gradient(0deg, #AAFFAA00 0%, #AAFFAAFF 100%)',
-        },
-      },
-    }
-  }),
+  })
 }
