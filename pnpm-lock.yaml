@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       scoopjs:
-        specifier: npm:@joshthompson/scoopjs@^0.4.0
-        version: '@joshthompson/scoopjs@0.4.0(solid-js@1.9.9)'
+        specifier: npm:@joshthompson/scoopjs@^0.4.1
+        version: '@joshthompson/scoopjs@0.4.1(solid-js@1.9.9)'
       solid-js:
         specifier: ^1.9.5
         version: 1.9.9
@@ -773,8 +773,8 @@ packages:
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
     engines: {node: '>=12'}
 
-  '@joshthompson/scoopjs@0.4.0':
-    resolution: {integrity: sha512-J6hOOfbqN9EG2+3uDr3MbgnAaW/6HNsSQeWhqRmOHByn4S86kPlQv01VXS/5qKmrRKCWEju1BxEYcIpWQMzQyQ==, tarball: https://npm.pkg.github.com/download/@joshthompson/scoopjs/0.4.0/6649e00aaa9ff131a956565b07f866046905e892}
+  '@joshthompson/scoopjs@0.4.1':
+    resolution: {integrity: sha512-+2+0huQjZ6jaYr9haXYTIOmIS/W/ir3wjluUAO7TUdhVdW207sAB5D0u/M1sTueNQr9ujpdisOqlhp14sLes1A==, tarball: https://npm.pkg.github.com/download/@joshthompson/scoopjs/0.4.1/0390b2202dee9958c33986d2af0ceb7c333509ae}
     peerDependencies:
       solid-js: ^1.9.0
 
@@ -3426,7 +3426,7 @@ snapshots:
       wrap-ansi: 8.1.0
       wrap-ansi-cjs: wrap-ansi@7.0.0
 
-  '@joshthompson/scoopjs@0.4.0(solid-js@1.9.9)':
+  '@joshthompson/scoopjs@0.4.1(solid-js@1.9.9)':
     dependencies:
       solid-js: 1.9.9
 

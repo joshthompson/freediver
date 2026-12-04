@@ -15,11 +15,11 @@ Measured in headless Chrome on an M-series Mac with a GPU, at 800×760 and 2× p
 | Hell | 92 | 34 | 148 | 80 |
 | Depths | 71 | 30 | 116 | 72 |
 
-"Main thread" is the time the page's own thread is busy. "All of Chrome" adds up the page's process and the GPU process. "DOM" is ScoopJS 0.2.0. "Canvas" is ScoopJS 0.4.0 with the steady filter change described below.
+"Main thread" is the time the page's own thread is busy. "All of Chrome" adds up the page's process and the GPU process. "DOM" is ScoopJS 0.2.0. "Canvas" is ScoopJS 0.4.1.
 
 - **Style recalculation is nearly gone.** It was the largest cost on the DOM: 60–110 ms a second in the Ocean and Cave, now about 10.
 - **A still screen costs a little more.** The canvas repaints every frame, where the DOM did nothing when nothing moved. Sitting on a level's opening dialogue, all of Chrome uses 80–90 ms a second, up from about 60.
-- **Colour filters need ScoopJS 0.4.1.** On 0.4.0, Chrome filters an image again every time it's drawn, so the Cave's 80 dimmed plants cost its GPU process 378 ms a second (252 on the DOM), and the Cave as a whole comes out no better than the DOM. The change in [scoopjs#9](https://github.com/joshthompson/scoopjs/pull/9) filters an image once when its filter isn't changing, which brings that to 110.
+- **Colour filters need ScoopJS 0.4.1 or later.** On 0.4.0, Chrome filters an image again every time it's drawn, so the Cave's 80 dimmed plants cost its GPU process 378 ms a second (252 on the DOM), and the Cave as a whole comes out no better than the DOM. 0.4.1 ([scoopjs#9](https://github.com/joshthompson/scoopjs/pull/9)) filters an image once when its filter isn't changing, which brings that to 110.
 
 ### Future optimisations
 
