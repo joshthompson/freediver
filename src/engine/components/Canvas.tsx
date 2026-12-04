@@ -78,5 +78,11 @@ const styles = {
   }),
   canvas: css({
     background: 'white',
+    // ScoopJS draws on a <canvas> positioned absolutely, so it sits above an overlay that isn't positioned
+    // (the menu's buttons, say) and would take its clicks. Like the camera layer it replaced, it lets them
+    // through: clicks on the scene are heard above, on the canvas's box
+    '& > canvas': {
+      pointerEvents: 'none',
+    },
   }),
 }
