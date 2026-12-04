@@ -9,7 +9,8 @@ export default defineConfig({
     devtools(),
     solidPlugin(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // A new version waits for the menu rather than reloading the game mid-dive (see utils/appUpdate.ts)
+      registerType: 'prompt',
 
       scope: '/freediver/',
 

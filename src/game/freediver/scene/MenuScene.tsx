@@ -1,9 +1,10 @@
 import { Canvas } from '@/engine/components/Canvas'
 import { Scene, SceneComponent } from '@/engine'
-import { createSignal, onCleanup } from 'solid-js'
+import { createEffect, createSignal, onCleanup } from 'solid-js'
 import { css } from '@style/css'
 import { Button } from '../ui/Button'
-import { useGameState } from '@/utils/GameStateContext'
+import { saveState, useGameState } from '@/utils/GameStateContext'
+import { applyUpdate, checkForUpdate, updateReady } from '@/utils/appUpdate'
 import { LocaleFlags, Translations } from '@/game/freediver/data/Translations'
 import { alertAsset, menu1Asset } from '@/assets'
 import { Logo } from '../ui/Logo'
@@ -31,6 +32,15 @@ export const MenuScene: SceneComponent = props => {
   onCleanup(() => {
     window.removeEventListener('online', updateOnline)
     window.removeEventListener('offline', updateOnline)
+  })
+
+  // A new version of the game is put in here, where reloading costs the player nothing, rather than mid-dive.
+  // Saving first, as the game only saves every few seconds
+  checkForUpdate()
+  createEffect(() => {
+    if (!updateReady()) return
+    saveState(scene.gameState, true)
+    applyUpdate()
   })
 
   return <Canvas
