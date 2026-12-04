@@ -8,7 +8,8 @@ export const Debugger: Component<{ scene: Scene }> = props => {
   const [rendered, setRendered] = createSignal(0)
 
   const interval = setInterval(() => {
-    setRendered(document.querySelectorAll('[data-controller-id]').length)
+    // How many are on screen, and so painted
+    setRendered(Object.values(props.scene.controllers.get()).filter(({ controller }) => props.scene.isOnCanvas(controller)).length)
   }, 50)
 
   onCleanup(() => clearInterval(interval))

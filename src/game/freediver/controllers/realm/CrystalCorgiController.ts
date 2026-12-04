@@ -50,6 +50,8 @@ export function createCrystalCorgiController(id: string, props: {
     init() {
       const stage = createObjectSignal(props.stage ?? 'waiting' as CrystalCorgiStage, 'stage')
       const scale = () => stage.stage() === 'carried' || stage.stage() === 'delivering' ? carriedScale : 1
+      const shown = createObjectSignal(visible() ? 1 : 0, 'shown') // 0 to 1 as it fades in, over half a second
+      const eased = () => (1 - Math.cos(shown.shown() * Math.PI)) / 2
       return {
         id,
         type: 'crystal-corgi',
@@ -59,16 +61,19 @@ export function createCrystalCorgiController(id: string, props: {
         ...stage,
         width: () => width() * scale(),
         height: () => height * scale(),
+        ...shown,
         style: () => ({
-          opacity: !visible() ? 0 : props.ghost ? 0.35 : 1,
+          opacity: eased() * (props.ghost ? 0.35 : 1),
           filter: 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.8))',
-          transition: 'opacity 0.5s ease-in-out',
         }),
         // Where Linkosha should swim to, while this Crystal Corgi needs fetching or delivering
         ...createObjectSignal(undefined as Vector | undefined, 'corgiTarget'),
       }
     },
     onEnterFrame({ $, $scene, $age }) {
+      const fadeStep = 1 / 12.5
+      $.setShown(Math.max(0, Math.min(1, $.shown() + (visible() ? fadeStep : -fadeStep))))
+
       const corgi = $scene.getControllerById<CorgiController>('corgi')
       if (!corgi) return
       const corgiCenter = {

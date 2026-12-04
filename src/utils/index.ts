@@ -39,3 +39,9 @@ export function generateSheetFrames(
     (_, n) => `${image}#${-(gutter / 2 + n * (cell.width + gutter)) * scale},0,${cell.width},${cell.height}`
   )
 }
+
+// One tick of drifting from a point towards another: 40% of the way, which is how far a 0.1s CSS
+// transition gets in a 40ms tick. Call it every tick with a new target for a smooth wobble
+export function drift(from: Vector, to: Vector, share = 0.4): Vector {
+  return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
+}

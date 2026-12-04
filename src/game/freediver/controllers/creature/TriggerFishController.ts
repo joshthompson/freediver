@@ -1,3 +1,4 @@
+import { drift } from '@/utils'
 import { createController } from '@/engine'
 import { createSignal } from 'solid-js'
 import { DiverController } from '../main/DiverController'
@@ -27,7 +28,8 @@ export function createTriggerFishController(
   const triggerFishController = createController({
     frames: [triggerFishAsset],
     init() {
-      const [jitter, setJitter] = createSignal({ x: 0, y: 0 })
+      const [jitter, setJitterNow] = createSignal({ x: 0, y: 0 })
+      const setJitter = (to: Vector) => setJitterNow(from => drift(from, to)) // Wobbles smoothly towards each new spot
       return {
         id,
         type: 'triggerfish',
@@ -44,7 +46,6 @@ export function createTriggerFishController(
         setJitter,
         style: () => ({
           translate: `${jitter().x}px ${jitter().y}px`,
-          transition: 'translate 0.1s linear',
         }),
       }
     },

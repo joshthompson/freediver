@@ -1,14 +1,14 @@
-import { Canvas as ScoopCanvas, type CanvasProps as ScoopCanvasProps } from 'scoopjs'
+import { CanvasRenderer, type DomRendererProps } from 'scoopjs'
 import { css, cx } from '@style/css'
 import { Debugger } from './Debugger'
 
 export type { CanvasControllers } from 'scoopjs'
 
-export interface CanvasProps extends Omit<ScoopCanvasProps, 'runOffScreen'> {
+export interface CanvasProps extends Omit<DomRendererProps, 'runOffScreen'> {
   debug?: boolean
 }
 
-// ScoopJS's Canvas, the way freediver has always had it:
+// ScoopJS's Canvas Renderer, the way freediver has always had its canvas:
 // - The scene keeps running whether or not the canvas is on the screen
 // - A class can set the background, which is white otherwise, and a modal's shade is a little darker
 // - Clicks and touches are heard here rather than by ScoopJS, which reads a touch from the fingers
@@ -49,7 +49,7 @@ export function Canvas(props: CanvasProps) {
     onMouseDown={handleMouseDown}
     onMouseUp={handleMouseUp}
   >
-    <ScoopCanvas
+    <CanvasRenderer
       scene={props.scene}
       loading={props.loading}
       dialog={props.dialog}
@@ -73,7 +73,7 @@ const styles = {
   events: css({
     display: 'contents',
     // Up here rather than on the canvas: a level restyles its canvas every tick as the camera moves, and
-    // a custom property of its own makes the browser restyle every sprite in it each time
+    // a custom property of its own makes the browser restyle everything in it each time
     '--scoopjs-modal-backdrop': '#00000088',
   }),
   canvas: css({

@@ -1,10 +1,9 @@
 import { Controller, ControllerBaseType, createController } from '@/engine'
-import { css } from '@style/css'
 import { emptyAsset } from '@/assets'
 import { createObjectSignal } from '@/engine/utils'
 import { useGameState } from '@/utils/GameStateContext'
 import { Accessor, children, Setter } from 'solid-js'
-import { showDebugOutlines } from './BoxController'
+import { debugOutline, showDebugOutlines } from './BoxController'
 
 export function createTriggerController<CP extends ControllerBaseType>(
   id: string,
@@ -34,11 +33,9 @@ export function createTriggerController<CP extends ControllerBaseType>(
         ...createObjectSignal(props.height, 'height'),
         ...createObjectSignal(0, 'tally'),
         triggered,
-        ...(showDebugOutlines && state.gameState.options.debug ? {
-          class: () => css({ outline: '1px solid blue', background: '#0000FF33' }),
-        } : {}),
       }
     },
+    draw: showDebugOutlines && state.gameState.options.debug ? debugOutline('blue', '#0000FF33') : undefined,
     onEnterFrame({ $, $controller }) {
       props.targets.forEach(target => {
         const isTriggered = $.triggered[target.id].get()

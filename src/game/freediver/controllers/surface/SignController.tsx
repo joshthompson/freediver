@@ -1,9 +1,12 @@
 import { createController } from '@/engine'
+import { gameFont } from '@/engine/utils'
 import { createSignal } from 'solid-js'
-import { css } from '@style/css'
-import { GameState, useGameState } from '@/utils/GameStateContext'
 import { Translations } from '@/game/freediver/data/Translations'
 import { ropeAsset } from '@/assets'
+
+// Where the scores are written on the board at the top of the rope
+const board = { x: 25, y: 23, width: 125, height: 80 }
+const lineGap = 18.4
 
 export function createSignController(id: string) {
   
@@ -13,11 +16,6 @@ export function createSignController(id: string) {
     init() {
       const [y, setY] = createSignal<number>(baseY)
       const [rotation, setRotation] = createSignal<number>(0)
-      const [score, setScore] = createSignal<GameState['score']>({
-        currentDive: 0,
-        maxDive: 0,
-        total: 0,
-      })
       return {
         id,
         type: 'sign',
@@ -26,46 +24,34 @@ export function createSignController(id: string) {
         setY,
         rotation,
         setRotation,
-        score,
-        setScore,
         width: () => 170,
         height: () => 1700,
         origin: () => ({ x: 85, y: 200 }),
-        children: () => {
-          const { gameState } = useGameState()!
-          const t = () => Translations[gameState.options.locale]
-          return <div class={styles.sign}>
-            <div>{t().score.lastDive}: {score().currentDive}</div>
-            <div>{t().score.bestDive}: {score().maxDive}</div>
-            <div>{t().score.totalScore}: {score().total}</div>
-          </div>
-        },
       }
     },
-    onEnterFrame({ $, $scene, $age }) {
-      $.setScore($scene.gameState.score)
+    onEnterFrame({ $, $age }) {
       const float = Math.cos(10 + $age / 10) * 2
       $.setY(baseY + float)
       $.setRotation(Math.sin(10 + $age / 50) * 3)
-    }
+    },
+    draw({ ctx, drawDefault, $scene }) {
+      drawDefault()
+      const t = Translations[$scene.gameState.options.locale]
+      const { score } = $scene.gameState
+      const lines = [
+        `${t.score.lastDive}: ${score.currentDive}`,
+        `${t.score.bestDive}: ${score.maxDive}`,
+        `${t.score.totalScore}: ${score.total}`,
+      ]
+      ctx.beginPath()
+      ctx.rect(board.x, board.y, board.width, board.height)
+      ctx.clip()
+      ctx.font = `14px ${gameFont}`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillStyle = 'black'
+      const middle = board.y + board.height / 2 - 2
+      lines.forEach((line, n) => ctx.fillText(line, board.x + board.width / 2, middle + (n - 1) * lineGap))
+    },
   })
-}
-
-const styles = {
-  sign: css({
-    position: 'absolute',
-    top: '23px',
-    right: '20px',
-    left: '25px',
-    height: '80px',
-    pointerEvents: 'none',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '10px',
-    overflow: 'hidden',
-    lineHeight: '0.6em',
-    fontSize: '14px',
-  }),
 }

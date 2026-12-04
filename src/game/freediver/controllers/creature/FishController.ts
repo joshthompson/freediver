@@ -1,6 +1,6 @@
 import { fish1Asset, fish2Asset, rareFish1Asset, rareFish2Asset, rareFish3Asset, rareFish4Asset, rareFish5Asset } from '@/assets'
 import { createObjectSignal } from '@/engine/utils'
-import { generateFrames, randomItem } from '@/utils'
+import { generateFrames, randomItem, drift } from '@/utils'
 import { createController } from '@/engine'
 import { createSignal } from 'solid-js'
 
@@ -31,7 +31,8 @@ export function createFishController(
     init() {
       const [size, setSize] = createSignal(Math.random() + 0.5)
       const [hue, setHue] = createSignal(Math.random() * 30)
-      const [jitter, setJitter] = createSignal({ x: 0, y: 0 })
+      const [jitter, setJitterNow] = createSignal({ x: 0, y: 0 })
+      const setJitter = (to: Vector) => setJitterNow(from => drift(from, to)) // Wobbles smoothly towards each new spot
       const direction = createObjectSignal(randomItem([-1, 1]), 'direction')
       return {
         id,
@@ -52,7 +53,6 @@ export function createFishController(
         style: () => ({
           filter: `hue-rotate(${hue()}deg)`,
           translate: `${jitter().x}px ${jitter().y}px`,
-          transition: 'translate 0.1s linear',
         }),
       }
     },

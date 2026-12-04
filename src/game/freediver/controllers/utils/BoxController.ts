@@ -1,11 +1,21 @@
 import { createController } from '@/engine'
-import { css } from '@style/css'
 import { emptyAsset } from '@/assets'
 import { createObjectSignal } from '@/engine/utils'
 import { useGameState } from '@/utils/GameStateContext'
 
 // Draw solid boxes and triggers as coloured squares when debugging collisions
 export const showDebugOutlines = false
+
+// A draw hook that outlines a controller's box and tints it
+export function debugOutline(color: string, tint: string) {
+  return ({ ctx, $ }: { ctx: CanvasRenderingContext2D, $: { width: () => number, height: () => number } }) => {
+    ctx.fillStyle = tint
+    ctx.fillRect(0, 0, $.width(), $.height())
+    ctx.strokeStyle = color
+    ctx.lineWidth = 1
+    ctx.strokeRect(-0.5, -0.5, $.width() + 1, $.height() + 1)
+  }
+}
 
 export function createBoxController(
   id: string,
@@ -24,10 +34,8 @@ export function createBoxController(
         ...createObjectSignal(props.y, 'y'),
         ...createObjectSignal(props.width, 'width'),
         ...createObjectSignal(props.height, 'height'),
-        ...(showDebugOutlines && state.gameState.options.debug ? {
-          class: () => css({ outline: '1px solid red', background: '#FF000033' }),
-        } : {})
       }
     },
+    draw: showDebugOutlines && state.gameState.options.debug ? debugOutline('red', '#FF000033') : undefined,
   })
 }

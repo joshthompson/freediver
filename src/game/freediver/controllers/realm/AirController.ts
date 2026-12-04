@@ -5,10 +5,13 @@ import { getDiver, touchesDiver } from './Hazard'
 
 export type AirPocketController = ReturnType<typeof createAirPocketController>
 
+const glowReach = 30
+
 // A space you stay inside to breathe. Whatever owns the breathing rules asks `contains` each frame
 export function createAirPocketController(id: string, props: { x: number, y: number, radius: number }) {
   return createController({
     frames: [emptyAsset],
+    drawReach: glowReach,
     init() {
       const wobble = createObjectSignal(1, 'wobble')
       return {
@@ -21,18 +24,48 @@ export function createAirPocketController(id: string, props: { x: number, y: num
         ...wobble,
         xScale: wobble.wobble,
         yScale: () => 2 - wobble.wobble(),
-        // A glassy bubble drawn in CSS, so it stays crisp however big it is
-        style: () => ({
-          'border-radius': '50%',
-          background: `radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22), transparent 14%),
-            radial-gradient(circle, rgba(170, 225, 255, 0.07) 0 62%, rgba(200, 240, 255, 0.35) 70%, rgba(200, 240, 255, 0) 71%)`,
-          'box-shadow': '0 0 30px rgba(170, 225, 255, 0.25)',
-        }),
         contains: (point: Vector) => Math.hypot(point.x - props.x, point.y - props.y) < props.radius,
       }
     },
     onEnterFrame({ $, $age }) {
       $.setWobble(1 + Math.sin($age / 20 + props.x) * 0.02)
+    },
+    // A glassy bubble drawn rather than a picture, so it stays crisp however big it is
+    draw({ ctx }) {
+      const r = props.radius
+      const circle = () => {
+        ctx.beginPath()
+        ctx.arc(r, r, r, 0, Math.PI * 2)
+      }
+
+      // A soft glow around it
+      const glow = ctx.createRadialGradient(r, r, r, r, r, r + glowReach)
+      glow.addColorStop(0, 'rgba(170, 225, 255, 0.11)')
+      glow.addColorStop(0.5, 'rgba(170, 225, 255, 0.03)')
+      glow.addColorStop(1, 'rgba(170, 225, 255, 0)')
+      ctx.fillStyle = glow
+      ctx.beginPath()
+      ctx.arc(r, r, r + glowReach, 0, Math.PI * 2)
+      ctx.arc(r, r, r, 0, Math.PI * 2, true)
+      ctx.fill()
+
+      // Faint inside, with a brighter rim
+      const body = ctx.createRadialGradient(r, r, 0, r, r, r)
+      body.addColorStop(0, 'rgba(170, 225, 255, 0.07)')
+      body.addColorStop(0.877, 'rgba(170, 225, 255, 0.07)')
+      body.addColorStop(0.99, 'rgba(200, 240, 255, 0.35)')
+      body.addColorStop(1, 'rgba(200, 240, 255, 0)')
+      ctx.fillStyle = body
+      circle()
+      ctx.fill()
+
+      // And a highlight, up and to the left
+      const shine = ctx.createRadialGradient(r * 0.6, r * 0.5, 0, r * 0.6, r * 0.5, r * 0.287)
+      shine.addColorStop(0, 'rgba(255, 255, 255, 0.22)')
+      shine.addColorStop(1, 'rgba(255, 255, 255, 0)')
+      ctx.fillStyle = shine
+      circle()
+      ctx.fill()
     },
   })
 }

@@ -56,10 +56,11 @@ const partsOf = (scene: CoreScene) => parts.get(scene)!
 export class Scene<C extends Controller<any> = Controller<any>> extends CoreScene<C> {
   constructor(id: string, options: GameOptions) {
     super(id, {
-      // How freediver draws its scenes (see each in ScoopJS's SceneOptions)
-      cameraLayer: true,
-      standbyFrames: true,
+      // Frames step on the screen's refresh (see frameClock in ScoopJS's SceneOptions)
       frameClock: 'display',
+      // While developing, the console names any controller whose position or style changes without a
+      // signal, which the canvas wouldn't see
+      checkSignals: import.meta.env.DEV,
       ...options,
       // ScoopJS runs setup from inside its own constructor, before this one's body would, so freediver's
       // parts go on first thing in it, ready for the game's own setup

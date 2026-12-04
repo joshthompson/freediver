@@ -23,7 +23,6 @@ export function createRockController(id: string, props: Rect & { asset: string }
         y: () => props.y,
         width: () => props.width,
         height: () => props.height,
-        style: () => ({ 'border-radius': '40px' }),
       }
     },
   })
